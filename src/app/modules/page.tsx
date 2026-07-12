@@ -29,7 +29,7 @@ const SECTIONS = [
   { program: "TSG", year: 2, label: "TSG — 2ème année", color: "text-red-700 border-red-200" },
 ];
 
-async function getModules(speciality?: string) {
+async function getModules(speciality?: string, q?: string) {
   let query = supabase
     .from("modules")
     .select("*")
@@ -38,6 +38,7 @@ async function getModules(speciality?: string) {
     .order("title");
 
   if (speciality) query = query.eq("speciality", speciality);
+  if (q) query = query.ilike("title", `%${q}%`);
 
   const { data } = await query;
   return data ?? [];
@@ -69,10 +70,11 @@ function FilterLink({
 export default async function ModulesPage({
   searchParams,
 }: {
-  searchParams: { speciality?: string };
+  searchParams: { speciality?: string; q?: string };
 }) {
   const filters = searchParams || {};
-  const modules = await getModules(filters.speciality);
+  const q = filters.q?.trim() || "";
+  const modules = await getModules(filters.speciality, q || undefined);
 
   const grouped = SECTIONS.map((s) => ({
     ...s,
@@ -94,20 +96,45 @@ export default async function ModulesPage({
         </p>
       </header>
 
+      <form action="/modules" method="GET" className="mb-4 flex gap-2">
+        <input
+          type="text"
+          name="q"
+          defaultValue={q}
+          placeholder="Rechercher un module..."
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+        />
+        {currentSpeciality && (
+          <input type="hidden" name="speciality" value={currentSpeciality} />
+        )}
+        <button
+          type="submit"
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+        >
+          Chercher
+        </button>
+      </form>
+
       <div className="mb-6 flex flex-wrap gap-2">
         <FilterLink
-          href="/modules"
+          href={q ? `/modules?q=${encodeURIComponent(q)}` : "/modules"}
           active={!currentSpeciality}
           label="Toutes spécialités"
         />
-        {Object.entries(SPECIALITY_LABELS).map(([key, label]) => (
-          <FilterLink
-            key={key}
-            href={key === currentSpeciality ? "/modules" : `/modules?speciality=${key}`}
-            active={currentSpeciality === key}
-            label={label}
-          />
-        ))}
+        {Object.entries(SPECIALITY_LABELS).map(([key, label]) => {
+          const params = new URLSearchParams();
+          if (q) params.set("q", q);
+          if (key !== currentSpeciality) params.set("speciality", key);
+          const href = params.toString() ? `/modules?${params.toString()}` : "/modules";
+          return (
+            <FilterLink
+              key={key}
+              href={href}
+              active={currentSpeciality === key}
+              label={label}
+            />
+          );
+        })}
       </div>
 
       {totalCount === 0 ? (

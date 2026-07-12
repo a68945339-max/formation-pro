@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import Header from "./header";
 
 export const metadata: Metadata = {
   title: "Formation Pro",
@@ -13,7 +14,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
-      <body className="min-h-screen pb-20">
+      <body className="min-h-screen pb-20 pt-16">
+        <Header />
         {children}
         <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white">
           <div className="mx-auto flex max-w-lg items-center justify-around px-4 py-3">
