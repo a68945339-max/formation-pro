@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { BookOpenIcon, RocketIcon } from "@/lib/icons";
 
 const SPECIALITY_LABELS: Record<string, string> = {
   transversal: "Transversal",
@@ -119,14 +120,19 @@ export default async function ModulesPage({
             (section) =>
               section.modules.length > 0 && (
                 <section key={section.label}>
-                  <h2
-                    className={`mb-2 border-b pb-1 text-lg font-semibold ${section.color}`}
-                  >
-                    {section.label}
-                    <span className="ml-2 text-sm font-normal text-gray-400">
-                      ({section.modules.length})
+                  <div className="mb-2 flex items-center gap-1.5 border-b pb-1">
+                    {section.program === "AA" ? (
+                      <BookOpenIcon className="h-5 w-5 text-blue-500" />
+                    ) : (
+                      <RocketIcon className="h-5 w-5 text-orange-500" />
+                    )}
+                    <h2 className={`text-lg font-semibold ${section.color}`}>
+                      {section.label}
+                    </h2>
+                    <span className="ml-auto text-sm text-gray-400">
+                      {section.modules.length}
                     </span>
-                  </h2>
+                  </div>
                   <div className="space-y-2">
                     {section.modules.map((module) => {
                       const badgeColor =

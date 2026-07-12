@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { PlusCircleIcon, TrashIcon } from "@/lib/icons";
 
 type Module = {
   id: number;
@@ -168,8 +169,9 @@ export default function AdminPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
+            <PlusCircleIcon className="h-5 w-5" />
             {loading ? "Ajout en cours..." : "Ajouter le module"}
           </button>
           {message && (
@@ -216,8 +218,9 @@ export default function AdminPage() {
                 </div>
                 <button
                   onClick={() => handleDelete(module.id)}
-                  className="rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-600 transition hover:bg-red-100"
+                  className="flex items-center gap-1 rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-600 transition hover:bg-red-100"
                 >
+                  <TrashIcon className="h-4 w-4" />
                   Supprimer
                 </button>
               </div>
